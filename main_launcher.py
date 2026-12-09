@@ -292,6 +292,11 @@ class LambdaCommandCenter:
                     canvas.itemconfig(led, fill=color)
                 continue
 
+            # Process LED updates are dispatched here on Tkinter's main thread.
+            if key == "LED_UPDATE":
+                self.set_led(text, tag)
+                continue
+
             # Real-time counter updates
             if "Enviando segundo" in text:
                 try:
@@ -388,7 +393,7 @@ class LambdaCommandCenter:
         p.wait()
         if key in self.processes:
             del self.processes[key]
-            self.set_led(key, False)
+            self.msg_queue.put(("LED_UPDATE", key, False))
             self.log(key, f"⏹ PROCESO FINALIZADO (Cerrado)", "SYSTEM")
 
     def stop_proc(self, key):
